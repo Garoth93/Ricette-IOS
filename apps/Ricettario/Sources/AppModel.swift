@@ -54,6 +54,12 @@ struct Toast: Identifiable, Equatable {
 }
 
 /// A `.ricetta` file opened from another app, waiting for confirmation.
+/// "Importa ricetta" sheet, optionally pre-filled (file opened from Settings).
+struct ImportRequest: Identifiable {
+    let id = UUID()
+    var text = ""
+}
+
 struct PendingShare: Identifiable {
     let id = UUID()
     let file: RecipeShareFile
@@ -74,6 +80,7 @@ final class AppModel {
     var toast: Toast?
     var errorMessage: String?
     var pendingShare: PendingShare?
+    var importRequest: ImportRequest?
     /// "Usa ricetta" session shown full screen (temporary, never saved).
     var useRecipe: Recipe?
 
@@ -389,6 +396,9 @@ final class AppModel {
             pendingShare = PendingShare(file: share)
         } else if (try? BackupFile.decode(raw)) != nil {
             importBackup(raw, mode: .merge)
+        } else if let text = String(data: raw, encoding: .utf8), RecipeImport.extractJSON(text) != nil {
+            tab = .recipes
+            importRequest = ImportRequest(text: text)
         } else {
             errorMessage = "Il file non è una ricetta di Ricettario."
         }

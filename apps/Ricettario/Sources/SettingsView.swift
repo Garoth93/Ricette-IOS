@@ -52,6 +52,10 @@ struct SettingsView: View {
             guard let data = try? Data(contentsOf: url) else { model.errorMessage = "Non riesco a leggere il file."; return }
             if let share = try? RecipeShareFile.decode(data) {
                 model.pendingShare = PendingShare(file: share)
+            } else if (try? BackupFile.decode(data)) == nil, let text = String(data: data, encoding: .utf8), RecipeImport.extractJSON(text) != nil {
+                // Not a backup: a single recipe in the simple import format.
+                model.tab = .recipes
+                model.importRequest = ImportRequest(text: text)
             } else {
                 imported = data
             }
@@ -168,7 +172,7 @@ struct SettingsView: View {
         } header: {
             Text("Backup manuale")
         } footer: {
-            Text("Un file JSON con ricette, ingredienti aggiunti, lista della spesa e impostazioni. Puoi importare anche i file .ricetta ricevuti.")
+            Text("Un file JSON con ricette, ingredienti aggiunti, lista della spesa e impostazioni. Puoi importare anche i file .ricetta ricevuti e le singole ricette create con l'IA (Ricette › + › Importa).")
         }
     }
 }

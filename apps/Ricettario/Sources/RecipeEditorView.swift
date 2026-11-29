@@ -21,7 +21,11 @@ struct RecipeEditorView: View {
 
     struct StepRef: Identifiable { let id: UUID }
 
-    init(draft: RecipeDraft) {
+    /// Called after saving (the import sheet closes itself too).
+    var onSaved: (() -> Void)?
+
+    init(draft: RecipeDraft, onSaved: (() -> Void)? = nil) {
+        self.onSaved = onSaved
         _recipe = State(initialValue: draft.recipe)
         original = draft.recipe
         _tagsText = State(initialValue: draft.recipe.tags.joined(separator: ", "))
@@ -190,6 +194,7 @@ struct RecipeEditorView: View {
         model.cleanupOrphanPhotos(keeping: keep)
         if isNew { model.recipesPath.append(recipe.id) }
         dismiss()
+        onSaved?()
     }
 }
 

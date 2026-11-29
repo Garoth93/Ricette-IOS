@@ -32,6 +32,9 @@ struct RootView: View {
             UseRecipeView(recipe: recipe)
                 .environment(\.m3, m3)
         }
+        .sheet(item: $model.importRequest) { req in
+            ImportRecipeView(initialText: req.text)
+        }
         .sheet(item: $model.pendingShare) { share in
             ImportSharedView(share: share)
                 .presentationDetents([.medium, .large])

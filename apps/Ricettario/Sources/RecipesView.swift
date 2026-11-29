@@ -21,8 +21,13 @@ struct RecipesView: View {
                 if model.data.recipes.isEmpty {
                     EmptyStateView(icon: "book.closed.fill", title: "Il tuo ricettario è vuoto",
                                    message: "Tocca + per scrivere la prima ricetta: ingredienti, passaggi a pagine con foto e timer.")
-                    PillButton(title: "Nuova ricetta", icon: "plus", tones: m3.primaryTones) { editing = RecipeDraft(recipe: Recipe()) }
-                        .padding(.horizontal, 32)
+                    VStack(spacing: 10) {
+                        PillButton(title: "Nuova ricetta", icon: "plus", tones: m3.primaryTones) { editing = RecipeDraft(recipe: Recipe()) }
+                        PillButton(title: "Importa da foto o link", icon: "sparkles", tones: m3.primaryTones, filled: false) {
+                            model.importRequest = ImportRequest()
+                        }
+                    }
+                    .padding(.horizontal, 32)
                 } else if results.isEmpty {
                     EmptyStateView(icon: "magnifyingglass", title: "Nessuna ricetta", message: "Nessuna ricetta corrisponde alla ricerca o ai filtri.")
                 }
@@ -43,7 +48,12 @@ struct RecipesView: View {
         .toolbar {
             ToolbarItem(placement: .topBarLeading) { sortMenu }
             ToolbarItem(placement: .topBarTrailing) {
-                Button { editing = RecipeDraft(recipe: Recipe()) } label: { Image(systemName: "plus") }
+                Menu {
+                    Button { editing = RecipeDraft(recipe: Recipe()) } label: { Label("Nuova ricetta", systemImage: "square.and.pencil") }
+                    Button { model.importRequest = ImportRequest() } label: {
+                        Label("Importa da foto, link o testo", systemImage: "sparkles")
+                    }
+                } label: { Image(systemName: "plus") }
                     .accessibilityLabel("Nuova ricetta")
             }
         }

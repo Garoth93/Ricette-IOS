@@ -28,6 +28,11 @@ Compilata da GitHub Actions (niente Mac) e installata con TestFlight.
   timer che suonano anche con l'app chiusa.
 - **Lista della spesa** dalle ricette (anche con le quantità ricalcolate),
   voci uguali sommate, divisa per reparto, condivisibile.
+- **Importa da foto, link o testo** (Ricette › + › Importa): copi un prompt
+  pronto, lo incolli in un'IA qualsiasi (ChatGPT, Claude, Gemini…) con lo
+  screenshot o il link della ricetta, incolli qui la risposta (o scegli il
+  file `.json`) e controlli la ricetta nell'editor prima di salvarla.
+  Ingredienti abbinati al tuo elenco, quantità nei passaggi già collegate.
 - **Ricerca** (titolo, ingredienti, tag, note), filtri per tag e preferite,
   **duplica**, condividi come testo o come file `.ricetta`.
 - **Unità** in Impostazioni: come inserite, metrico o imperiale; tazza 240 o

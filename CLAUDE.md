@@ -79,6 +79,15 @@ scripts/                    asc_bundle_ids.py, asc_revoke_certs.py (TestFlight)
 - `Shopping.swift`: `ShoppingList.add` (somma stesse voci non spuntate, massa
   e volume uniti con la densità), raggruppamento per categoria, testo;
   `RecipeText.plain`.
+- `RecipeImport.swift`: formato di importazione **semplice** di una ricetta
+  (chiavi in italiano: `titolo`, `persone`, `ingredienti` con
+  `nome/quantita/unita/qb/nota/non_scala/solo_interi`, `passaggi` con
+  `testo` e `timer_minuti`, riferimenti `{Nome}` / `{1/2 Nome}`), pensato per
+  essere scritto da un'IA qualsiasi da screenshot/link: `aiPrompt` (prompt da
+  copiare, il suo esempio è coperto da un test), `parse` tollerante (blocchi
+  ```json, testo intorno, chiavi inglesi, quantità "1/2" "2-3", alias delle
+  unità, virgolette tipografiche), abbinamento al pool, riferimenti con nome
+  parziale ("{farina}" → "Farina 00"), `warnings` per l'utente.
 - `Backup.swift`: `JSONFileStore`, `BackupFile` (versione, foto base64 solo
   nell'export manuale), `RecipeShareFile` (`.ricetta`), `DataMerge`
   (merge per id + più recente / replace / import ricetta condivisa),
@@ -99,7 +108,10 @@ scripts/                    asc_bundle_ids.py, asc_revoke_certs.py (TestFlight)
   àncora toccando una quantità, ± sui pezzi, arrotondamenti segnalati, salva
   come variante, spesa), **modalità cottura** (`CookingModeView`: pagine,
   testo grande regolabile, `isIdleTimerDisabled`, checklist ingredienti,
-  timer), Spesa, Ingredienti (pool), Impostazioni.
+  timer), Spesa, Ingredienti (pool), Impostazioni, **Importa ricetta**
+  (`ImportRecipeView`: copia prompt, incolla risposta o scegli file,
+  anteprima con avvisi, poi editor; anche da Impostazioni › Importa e da file
+  JSON aperti con l'app).
 - `TimerCenter`: più timer insieme, pausa/+1 min, notifica locale alla fine.
 - `CloudBackupService`: come Cresta (vedi tessere-IOS), cartella
   `Ricettario`, foto in `photos/`, BGAppRefresh `com.garoth93.ricettario.backup`.
