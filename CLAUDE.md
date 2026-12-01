@@ -141,7 +141,8 @@ scripts/                    asc_bundle_ids.py, asc_revoke_certs.py (TestFlight)
   **Spesa** (`ShoppingHomeView`: Spesa | Dispensa con "Cosa cucino";
   spuntare = in dispensa; "Invia a Promemoria" con `RemindersService`,
   EventKit, lista "Spesa" condivisibile), Ingredienti, Impostazioni.
-  `NutritionCard` nella scheda e in Usa ricetta (scalata); fine cottura con
+  `NutritionCard` nella scheda e in Usa ricetta (scalata), nascondibile con
+  `showNutrition` (Impostazioni, anche le sezioni degli editor e la settimana); fine cottura con
   voto e nota (`LastNoteCard` in cima alla ricetta la volta dopo).
 - Globo (`GlobeView`, da Ricette › 🌍, rotte `RecipesRoute`): `Map` MapKit
   satellite con rilievi, rotazione automatica a segmenti (ferma al tocco,

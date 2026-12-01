@@ -437,11 +437,14 @@ public struct RicettarioSettings: Codable, Equatable, Sendable {
     public var timerNotifications: Bool
     /// Items ticked in the shopping list go to the pantry.
     public var pantryFromShopping: Bool
+    /// Show kcal and macros (recipe, cooking session, planner, editors).
+    public var showNutrition: Bool
 
     public init(units: UnitPreferences = UnitPreferences(), appearance: Appearance = .system, seed: String = Palette.defaultAccent,
                 cloudBackup: Bool = true, sort: RecipeSort = .recent, timerNotifications: Bool = true,
-                pantryFromShopping: Bool = true) {
+                pantryFromShopping: Bool = true, showNutrition: Bool = true) {
         self.pantryFromShopping = pantryFromShopping
+        self.showNutrition = showNutrition
         self.units = units
         self.appearance = appearance
         self.seed = seed
@@ -459,6 +462,7 @@ public struct RicettarioSettings: Codable, Equatable, Sendable {
         sort = c.value(.sort, default: .recent)
         timerNotifications = c.value(.timerNotifications, default: true)
         pantryFromShopping = c.value(.pantryFromShopping, default: true)
+        showNutrition = c.value(.showNutrition, default: true)
     }
 }
 

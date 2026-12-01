@@ -186,5 +186,6 @@ final class PantryTests: XCTestCase {
         XCTAssertEqual(d.pantry, [])
         XCTAssertEqual(d.recipes[0].logs, [])
         XCTAssertTrue(d.settings.pantryFromShopping)
+        XCTAssertTrue(d.settings.showNutrition)
     }
 }
