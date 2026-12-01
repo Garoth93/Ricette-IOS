@@ -6,31 +6,39 @@ struct NutritionCard: View {
     @Environment(\.m3) private var m3
     let summary: NutritionSummary
     var scaled = false
-    @State private var showTotal = false
+    @State private var mode: Mode = .serving
+
+    enum Mode: Hashable { case serving, per100g, total }
+
+    private var shown: Nutrition {
+        switch mode {
+        case .serving: return summary.perServing
+        case .per100g: return summary.per100g ?? summary.perServing
+        case .total: return summary.total
+        }
+    }
 
     var body: some View {
         if summary.hasData {
-            let n = showTotal ? summary.total : summary.perServing
+            let n = shown
             M3Card {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(alignment: .firstTextBaseline) {
                         Label("Valori nutrizionali", systemImage: "bolt.heart.fill").font(.m3TitleSmall).foregroundStyle(m3.primary)
                         Spacer()
-                        Picker("", selection: $showTotal) {
-                            Text("a persona").tag(false)
-                            Text("totale").tag(true)
-                        }
-                        .pickerStyle(.segmented)
-                        .frame(width: 170)
                     }
+                    Picker("Mostra", selection: $mode) {
+                        Text("a persona").tag(Mode.serving)
+                        if summary.per100g != nil { Text("100 g").tag(Mode.per100g) }
+                        Text("totale").tag(Mode.total)
+                    }
+                    .pickerStyle(.segmented)
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(Fmt.number(n.kcal, digits: 0)).font(.m3DisplaySmall).monospacedDigit()
                             .contentTransition(.numericText(value: n.kcal))
                         Text("kcal").font(.m3TitleMedium).foregroundStyle(m3.onSurfaceVariant)
                         Spacer()
-                        if !showTotal {
-                            Text(peopleText(summary.servings)).font(.m3LabelMedium).foregroundStyle(m3.onSurfaceVariant)
-                        }
+                        Text(caption).font(.m3LabelMedium).foregroundStyle(m3.onSurfaceVariant)
                     }
                     MacroBar(nutrition: n)
                     HStack(spacing: 8) {
@@ -47,7 +55,15 @@ struct NutritionCard: View {
                         .font(.m3LabelSmall).foregroundStyle(m3.outline)
                 }
             }
-            .animation(.m3Effects, value: showTotal)
+            .animation(.m3Effects, value: mode)
+        }
+    }
+
+    private var caption: String {
+        switch mode {
+        case .serving: return "a persona (ricetta per \(peopleText(summary.servings)))"
+        case .per100g: return "per 100 g di ingredienti crudi"
+        case .total: return "su \(UnitConverter.display(base: summary.grams, entryUnit: .g, density: nil, prefs: UnitPreferences()).text) di ingredienti crudi"
         }
     }
 }

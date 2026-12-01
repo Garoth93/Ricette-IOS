@@ -30,6 +30,10 @@ final class NutritionTests: XCTestCase {
         XCTAssertEqual(n.total.protein, 220 * 0.125 + 30 * 0.33 + 103 * 0.033, accuracy: 0.01)
         XCTAssertEqual(n.perServing.kcal, n.total.kcal / 2, accuracy: 0.01)
         XCTAssertEqual(n.missing, ["Erbe misteriose TEST"])
+        // Per 100 g of raw ingredients: total / (220 + 30 + 103 g) × 100.
+        XCTAssertEqual(n.grams, 353, accuracy: 0.01)
+        XCTAssertEqual(n.per100g?.kcal ?? 0, n.total.kcal / 353 * 100, accuracy: 0.01)
+        XCTAssertNil(NutritionSummary(total: .zero, servings: 1, missing: [], counted: 0, grams: 0).per100g)
         XCTAssertEqual(n.counted, 3)
 
         // Scaling: same per-person values (eggs stay whole), double total.

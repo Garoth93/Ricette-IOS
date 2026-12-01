@@ -58,6 +58,8 @@ public struct NutritionSummary: Equatable, Sendable {
     public var grams: Double
 
     public var perServing: Nutrition { servings > 0 ? total * (1 / servings) : total }
+    /// Per 100 g of raw ingredients (only those counted); nil without weight.
+    public var per100g: Nutrition? { grams > 0 ? total * (100 / grams) : nil }
     public var isComplete: Bool { missing.isEmpty }
     public var hasData: Bool { counted > 0 }
 }
