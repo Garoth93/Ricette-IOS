@@ -93,7 +93,7 @@ struct RecipesView: View {
 
     @ViewBuilder
     private func contextMenu(_ recipe: Recipe) -> some View {
-        Button { model.useRecipe = recipe } label: { Label("Usa ricetta", systemImage: "frying.pan.fill") }
+        Button { model.open(recipe) } label: { Label("Usa ricetta", systemImage: "frying.pan.fill") }
         Button { model.toggleFavorite(recipe.id) } label: {
             Label(recipe.favorite ? "Togli dalle preferite" : "Preferita", systemImage: recipe.favorite ? "heart.slash" : "heart")
         }
@@ -117,6 +117,9 @@ struct RecipeRow: View {
                     if recipe.favorite {
                         Image(systemName: "heart.fill").font(.system(size: 12)).foregroundStyle(m3.primary)
                     }
+                }
+                if let avg = recipe.averageRating {
+                    StarsLabel(rating: Int(avg.rounded()))
                 }
                 Text(detail).font(.m3BodySmall).foregroundStyle(m3.onSurfaceVariant).lineLimit(1)
                 if !recipe.tags.isEmpty {

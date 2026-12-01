@@ -26,8 +26,19 @@ Compilata da GitHub Actions (niente Mac) e installata con TestFlight.
 - **Modalità cottura**: un passaggio per pagina, avanti/indietro, testo
   grande regolabile, schermo sempre acceso, checklist degli ingredienti,
   timer che suonano anche con l'app chiusa.
+- **Valori nutrizionali**: kcal, proteine, carboidrati e grassi a persona
+  e totali, ricalcolati quando scali (valori indicativi per tutti gli
+  ingredienti dell'elenco, modificabili per ingrediente).
+- **Settimana**: metti le ricette sui giorni (colazione, pranzo, spuntino,
+  cena) con le persone, trascinale da un giorno all'altro, genera la spesa
+  della settimana con un tocco e vedi le kcal del giorno a persona.
+- **Dispensa**: spunti quello che hai in casa (o lo compri dalla lista) e
+  «Cosa cucino» ordina le ricette per quanto ti manca («Manca solo latte»).
+- **Note di cottura**: a fine cottura voto e nota («meno sale»), mostrati in
+  cima alla ricetta la volta dopo.
 - **Lista della spesa** dalle ricette (anche con le quantità ricalcolate),
-  voci uguali sommate, divisa per reparto, condivisibile.
+  voci uguali sommate, divisa per reparto, condivisibile, e **inviabile a
+  Promemoria** (lista «Spesa» da condividere con chi fa la spesa con te).
 - **Importa da foto, link o testo** (Ricette › + › Importa): copi un prompt
   pronto, lo incolli in un'IA qualsiasi (ChatGPT, Claude, Gemini…) con lo
   screenshot o il link della ricetta, incolli qui la risposta (o scegli il

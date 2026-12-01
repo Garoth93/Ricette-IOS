@@ -88,6 +88,21 @@ scripts/                    asc_bundle_ids.py, asc_revoke_certs.py (TestFlight)
   ```json, testo intorno, chiavi inglesi, quantità "1/2" "2-3", alias delle
   unità, virgolette tipografiche), abbinamento al pool, riferimenti con nome
   parziale ("{farina}" → "Farina 00"), `warnings` per l'utente.
+- `Nutrition.swift` + `NutritionTable.swift`: `Nutrition` (kcal, proteine,
+  carboidrati, grassi per 100 g), valori indicativi di **tutti** i seed
+  (`nome|kcal|P|C|G|grammi di un'unità`, un test verifica che nessuno manchi e
+  che ogni riga corrisponda a un seed), `NutritionCalculator` (grammi da
+  massa / volume con densità / pezzi con `unitGrams` dell'unità del pool,
+  pizzico 0,4 g; q.b. ignorati; ingredienti senza dati in `missing`),
+  valori per ingrediente della ricetta che vincono sul pool.
+- `Planner.swift`: `PlanEntry` (giorno "yyyy-MM-dd", `Meal`, persone,
+  `inShopping`), `PlanDay` (settimana da lunedì), `Planner` (sposta, spesa
+  dei giorni scelti senza doppioni, nutrizione del giorno a persona, pulizia).
+- `Pantry.swift`: `PantryItem`, `Pantry.rank` ("cosa cucino": meno mancanti
+  prima; acqua/sale/pepe sempre presenti, q.b. non obbligatori),
+  `ReminderExport` (titoli per Promemoria senza doppioni).
+- Note di cottura: `CookLog` (voto 1-5, nota, persone) in `Recipe.logs`,
+  `logCooking`, `lastNote`, `averageRating`; tolte da duplicati e condivisioni.
 - `Backup.swift`: `JSONFileStore`, `BackupFile` (versione, foto base64 solo
   nell'export manuale), `RecipeShareFile` (`.ricetta`), `DataMerge`
   (merge per id + più recente / replace / import ricetta condivisa),
@@ -112,6 +127,13 @@ scripts/                    asc_bundle_ids.py, asc_revoke_certs.py (TestFlight)
   (`ImportRecipeView`: copia prompt, incolla risposta o scegli file,
   anteprima con avvisi, poi editor; anche da Impostazioni › Importa e da file
   JSON aperti con l'app).
+- Tab: Ricette, **Settimana** (`PlannerView`: giorni con trascinamento,
+  menu Persone/Pasto/Sposta, "Spesa della settimana", kcal del giorno),
+  **Spesa** (`ShoppingHomeView`: Spesa | Dispensa con "Cosa cucino";
+  spuntare = in dispensa; "Invia a Promemoria" con `RemindersService`,
+  EventKit, lista "Spesa" condivisibile), Ingredienti, Impostazioni.
+  `NutritionCard` nella scheda e in Usa ricetta (scalata); fine cottura con
+  voto e nota (`LastNoteCard` in cima alla ricetta la volta dopo).
 - `TimerCenter`: più timer insieme, pausa/+1 min, notifica locale alla fine.
 - `CloudBackupService`: come Cresta (vedi tessere-IOS), cartella
   `Ricettario`, foto in `photos/`, BGAppRefresh `com.garoth93.ricettario.backup`.

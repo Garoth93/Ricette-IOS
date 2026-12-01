@@ -54,6 +54,11 @@ struct ShoppingView: View {
                         Button { model.mutate { d in for i in d.shopping.indices { d.shopping[i].checked = false } } } label: {
                             Label("Togli tutte le spunte", systemImage: "circle")
                         }
+                        Button { Task { await exportToReminders() } } label: {
+                            Label("Invia a Promemoria", systemImage: "checklist")
+                        }
+                        .disabled(!items.contains { !$0.checked })
+                        Divider()
                         Button(role: .destructive) { confirmClear = true } label: { Label("Svuota la lista", systemImage: "trash") }
                     } label: { Image(systemName: "ellipsis.circle") }
                 }
@@ -66,11 +71,7 @@ struct ShoppingView: View {
 
     private func row(_ item: ShoppingItem) -> some View {
         Button {
-            withAnimation(.m3Effects) {
-                model.mutate { d in
-                    if let i = d.shopping.firstIndex(where: { $0.id == item.id }) { d.shopping[i].checked.toggle() }
-                }
-            }
+            withAnimation(.m3Effects) { model.toggleShopping(item.id) }
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: item.checked ? "checkmark.circle.fill" : "circle")
@@ -87,6 +88,20 @@ struct ShoppingView: View {
                     Text(q).monospacedDigit().foregroundStyle(m3.onSurfaceVariant)
                 }
             }
+        }
+    }
+
+    private func exportToReminders() async {
+        let titles = ReminderExport.titles(model.data.shopping, prefs: model.prefs)
+        do {
+            let r = try await RemindersService.export(titles)
+            if r.added == 0 {
+                model.show("Già tutto in «\(r.list)»", icon: "checklist", style: .info)
+            } else {
+                model.show("\(r.added) in «\(r.list)» di Promemoria", icon: "checklist")
+            }
+        } catch {
+            model.errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
         }
     }
 

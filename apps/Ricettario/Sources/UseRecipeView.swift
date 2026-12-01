@@ -16,8 +16,10 @@ struct UseRecipeView: View {
     @State private var variantPrompt = false
     @State private var variantTitle = ""
 
-    init(recipe: Recipe) {
-        _session = State(initialValue: ScaleSession(recipe: recipe))
+    init(recipe: Recipe, servings: Double? = nil) {
+        var s = ScaleSession(recipe: recipe)
+        if let servings, servings > 0 { s.setServings(servings) }
+        _session = State(initialValue: s)
     }
 
     private var r: Recipe { session.original }
@@ -27,6 +29,7 @@ struct UseRecipeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     banner
+                    if let note = r.lastNote { LastNoteCard(log: note) }
                     servingsCard
                     if !session.roundingNotes.isEmpty { roundingCard }
                     if !r.ingredients.isEmpty {
@@ -42,6 +45,7 @@ struct UseRecipeView: View {
                             }
                         }
                     }
+                    NutritionCard(summary: model.nutrition(session), scaled: session.isScaled)
                     if !r.steps.isEmpty {
                         SectionTitle("Procedimento")
                         ForEach(Array(r.steps.enumerated()), id: \.element.id) { i, step in
@@ -68,8 +72,8 @@ struct UseRecipeView: View {
                     .presentationDetents([.height(330)])
             }
             .fullScreenCover(isPresented: $cooking) {
-                CookingModeView(session: session) { cooked in
-                    if cooked { model.markCooked(r.id) }
+                CookingModeView(session: session) { log in
+                    model.logCooking(r.id, log: log)
                 }
                 .environment(\.m3, m3)
             }

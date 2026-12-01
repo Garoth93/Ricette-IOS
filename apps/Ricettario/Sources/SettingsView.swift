@@ -12,6 +12,7 @@ struct SettingsView: View {
     @State private var importing = false
     @State private var imported: Data?
     @State private var restoring = false
+    @AppStorage(RemindersService.listNameKey) private var remindersList = "Spesa"
 
     private var s: RicettarioSettings { model.data.settings }
 
@@ -29,6 +30,20 @@ struct SettingsView: View {
                 Text("Timer")
             } footer: {
                 Text("Notifica con suono anche con l'app chiusa o il telefono bloccato.")
+            }
+            Section {
+                Toggle("Quello che compri va in dispensa", isOn: bind(\.pantryFromShopping))
+                HStack {
+                    Text("Lista in Promemoria")
+                    Spacer()
+                    TextField("Spesa", text: $remindersList)
+                        .multilineTextAlignment(.trailing)
+                        .frame(maxWidth: 160)
+                }
+            } header: {
+                Text("Spesa e dispensa")
+            } footer: {
+                Text("Spuntando un articolo della spesa lo aggiungi alla dispensa. «Invia a Promemoria» copia gli articoli da comprare in questa lista: condividila dall'app Promemoria con chi fa la spesa con te.")
             }
             cloudSection
             manualBackupSection
