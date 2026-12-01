@@ -19,7 +19,7 @@ settings:
     SWIFT_VERSION: "5.0"
     IPHONEOS_DEPLOYMENT_TARGET: "26.0"
     TARGETED_DEVICE_FAMILY: "1"          # iPhone only
-    MARKETING_VERSION: "1.0.0"
+    MARKETING_VERSION: "1.1.0"
     CURRENT_PROJECT_VERSION: "1"
     # Signing is empty here on purpose:
     # - testflight.yml overrides it on the command line (Automatic, team from
@@ -53,6 +53,7 @@ targets:
       - sdk: BackgroundTasks.framework
       - sdk: PhotosUI.framework
       - sdk: AVFoundation.framework
+      - sdk: EventKit.framework
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.garoth93.ricettario
@@ -80,6 +81,8 @@ targets:
         UIFileSharingEnabled: false
         NSCameraUsageDescription: "Ricettario usa la fotocamera per scattare le foto delle ricette e dei passaggi."
         NSPhotoLibraryUsageDescription: "Ricettario aggiunge alle ricette e ai passaggi le foto che scegli."
+        NSRemindersFullAccessUsageDescription: "Ricettario copia la lista della spesa in una lista di Promemoria, che puoi condividere con chi fa la spesa con te."
+        NSRemindersUsageDescription: "Ricettario copia la lista della spesa in una lista di Promemoria, che puoi condividere con chi fa la spesa con te."
         # Backups: shared iCloud container of all the apps, visible in Files as
         # iCloud Drive › Backup (each app writes in its own sub-folder).
         NSUbiquitousContainers:

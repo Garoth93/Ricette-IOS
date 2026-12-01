@@ -5,7 +5,8 @@ import RicettarioCore
 /// Page 0 = ingredients to prepare, then one page per step, then the end.
 struct CookingModeView: View {
     let session: ScaleSession
-    let onFinish: (Bool) -> Void
+    /// Called with "Fatto, l'ho cucinata" (rating and note optional).
+    let onFinish: (CookLog) -> Void
     @Environment(AppModel.self) private var model
     @Environment(TimerCenter.self) private var timers
     @Environment(\.m3) private var m3
@@ -14,6 +15,9 @@ struct CookingModeView: View {
     @State private var page = 0
     @State private var ready: Set<UUID> = []
     @State private var showIngredients = false
+    @State private var rating: Int?
+    @State private var note = ""
+    @FocusState private var noteFocused: Bool
 
     private var r: Recipe { session.original }
     private var hasIngredients: Bool { !r.ingredients.isEmpty }
@@ -195,20 +199,34 @@ struct CookingModeView: View {
     }
 
     private var endPage: some View {
-        VStack(spacing: 20) {
-            Spacer()
-            IconBadge(icon: "fork.knife", tones: m3.primaryTones, size: 120, cookie: true, filled: true)
-            Text("Buon appetito!").font(.m3HeadlineLarge)
-            Text("\(r.displayTitle) per \(peopleText(session.servings)).")
-                .font(.m3BodyLarge).foregroundStyle(m3.onSurfaceVariant).multilineTextAlignment(.center)
-            PillButton(title: "Fatto, l'ho cucinata", icon: "checkmark", tones: m3.primaryTones) {
-                onFinish(true)
-                dismiss()
+        ScrollView {
+            VStack(spacing: 18) {
+                IconBadge(icon: "fork.knife", tones: m3.primaryTones, size: 100, cookie: true, filled: true)
+                    .padding(.top, 20)
+                Text("Buon appetito!").font(.m3HeadlineLarge)
+                Text("\(r.displayTitle) per \(peopleText(session.servings)).")
+                    .font(.m3BodyLarge).foregroundStyle(m3.onSurfaceVariant).multilineTextAlignment(.center)
+                M3Card {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Com'è venuta?").font(.m3TitleMedium)
+                        StarRating(rating: $rating, size: 34)
+                        TextField("Nota per la prossima volta (es. meno sale, forno 10 min in più)", text: $note, axis: .vertical)
+                            .lineLimit(2...5)
+                            .focused($noteFocused)
+                            .padding(12)
+                            .background(m3.surfaceContainerHigh, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        Text("La ritrovi in cima alla ricetta quando la rifai.").font(.m3LabelMedium).foregroundStyle(m3.onSurfaceVariant)
+                    }
+                }
+                PillButton(title: "Fatto, l'ho cucinata", icon: "checkmark", tones: m3.primaryTones) {
+                    onFinish(CookLog(rating: rating, note: note.trimmingCharacters(in: .whitespacesAndNewlines), servings: session.servings))
+                    dismiss()
+                }
+                .padding(.horizontal, 16)
             }
-            .padding(.horizontal, 32)
-            Spacer()
+            .padding(16)
         }
-        .padding(16)
+        .scrollDismissesKeyboard(.interactively)
     }
 
     private var navigation: some View {

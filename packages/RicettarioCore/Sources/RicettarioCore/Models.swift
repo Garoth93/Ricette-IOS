@@ -72,11 +72,16 @@ public struct CatalogIngredient: Codable, Equatable, Hashable, Identifiable, Sen
     public var wholeOnly: Bool
     /// false for salt, pepper…: the amount stays the same when scaling.
     public var scales: Bool
+    /// Per 100 g (indicative).
+    public var nutrition: Nutrition?
+    /// Grams of one unit when `unit` is counted (one egg ≈ 55 g).
+    public var unitGrams: Double?
 
     public var isSeed: Bool { id.hasPrefix("seed.") }
 
     public init(id: String, name: String, category: IngredientCategory, unit: CookUnit = .g,
-                density: Double? = nil, wholeOnly: Bool = false, scales: Bool = true) {
+                density: Double? = nil, wholeOnly: Bool = false, scales: Bool = true,
+                nutrition: Nutrition? = nil, unitGrams: Double? = nil) {
         self.id = id
         self.name = name
         self.category = category
@@ -84,6 +89,8 @@ public struct CatalogIngredient: Codable, Equatable, Hashable, Identifiable, Sen
         self.density = density
         self.wholeOnly = wholeOnly
         self.scales = scales
+        self.nutrition = nutrition
+        self.unitGrams = unitGrams
     }
 
     public static func user(name: String, category: IngredientCategory = .other, unit: CookUnit = .g) -> CatalogIngredient {
@@ -99,6 +106,8 @@ public struct CatalogIngredient: Codable, Equatable, Hashable, Identifiable, Sen
         density = c.value(.density, default: nil)
         wholeOnly = c.value(.wholeOnly, default: false)
         scales = c.value(.scales, default: true)
+        nutrition = c.value(.nutrition, default: nil)
+        unitGrams = c.value(.unitGrams, default: nil)
     }
 }
 
@@ -118,12 +127,19 @@ public struct RecipeIngredient: Codable, Equatable, Hashable, Identifiable, Send
     /// g per ml (copied from the pool, editable).
     public var density: Double?
     public var note: String
+    /// Per 100 g; nil = from the pool.
+    public var nutrition: Nutrition?
+    /// Grams of one counted unit; nil = from the pool.
+    public var unitGrams: Double?
 
     public var isToTaste: Bool { amount == nil }
     public var kind: QuantityKind { unit.kind }
 
     public init(id: UUID = UUID(), catalogID: String? = nil, name: String, amount: Double?, unit: CookUnit,
-                scales: Bool = true, wholeOnly: Bool = false, density: Double? = nil, note: String = "") {
+                scales: Bool = true, wholeOnly: Bool = false, density: Double? = nil, note: String = "",
+                nutrition: Nutrition? = nil, unitGrams: Double? = nil) {
+        self.nutrition = nutrition
+        self.unitGrams = unitGrams
         self.id = id
         self.catalogID = catalogID
         self.name = name
@@ -154,6 +170,8 @@ public struct RecipeIngredient: Codable, Equatable, Hashable, Identifiable, Send
         wholeOnly = c.value(.wholeOnly, default: false)
         density = c.value(.density, default: nil)
         note = c.value(.note, default: "")
+        nutrition = c.value(.nutrition, default: nil)
+        unitGrams = c.value(.unitGrams, default: nil)
     }
 }
 
@@ -182,6 +200,35 @@ public struct RecipeStep: Codable, Equatable, Hashable, Identifiable, Sendable {
     }
 }
 
+/// "Fatto, l'ho cucinata": rating and a short note for next time.
+public struct CookLog: Codable, Equatable, Hashable, Identifiable, Sendable {
+    public var id: UUID
+    public var date: Date
+    /// 1…5 stars, nil = not rated.
+    public var rating: Int?
+    public var note: String
+    public var servings: Double?
+
+    public init(id: UUID = UUID(), date: Date = Date(), rating: Int? = nil, note: String = "", servings: Double? = nil) {
+        self.id = id
+        self.date = date
+        self.rating = rating.map { min(5, max(1, $0)) }
+        self.note = note
+        self.servings = servings
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = c.value(.id, default: UUID())
+        date = c.value(.date, default: Date(timeIntervalSince1970: 0))
+        rating = c.value(.rating, default: nil)
+        note = c.value(.note, default: "")
+        servings = c.value(.servings, default: nil)
+    }
+
+    public var hasContent: Bool { rating != nil || !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+}
+
 public struct Recipe: Codable, Equatable, Hashable, Identifiable, Sendable {
     public var id: UUID
     public var title: String
@@ -203,6 +250,8 @@ public struct Recipe: Codable, Equatable, Hashable, Identifiable, Sendable {
     public var updatedAt: Date
     public var lastCookedAt: Date?
     public var timesCooked: Int
+    /// Cooking notes, oldest first.
+    public var logs: [CookLog] = []
 
     public init(id: UUID = UUID(), title: String = "", emoji: String = "🍽️", photo: String? = nil, servings: Int = 4,
                 ingredients: [RecipeIngredient] = [], steps: [RecipeStep] = [], tags: [String] = [], notes: String = "",
@@ -248,6 +297,22 @@ public struct Recipe: Codable, Equatable, Hashable, Identifiable, Sendable {
         updatedAt = c.value(.updatedAt, default: createdAt)
         lastCookedAt = c.value(.lastCookedAt, default: nil)
         timesCooked = c.value(.timesCooked, default: 0)
+        logs = c.value(.logs, default: [])
+    }
+
+    /// Last log with a rating or a note (shown on top of the recipe).
+    public var lastNote: CookLog? { logs.last(where: \.hasContent) }
+
+    public var averageRating: Double? {
+        let r = logs.compactMap(\.rating)
+        return r.isEmpty ? nil : Double(r.reduce(0, +)) / Double(r.count)
+    }
+
+    /// Records a cooking (count, date and optional note).
+    public mutating func logCooking(_ log: CookLog) {
+        timesCooked += 1
+        lastCookedAt = log.date
+        if log.hasContent { logs.append(log) }
     }
 
     public var displayTitle: String { title.trimmingCharacters(in: .whitespaces).isEmpty ? "Senza titolo" : title }
@@ -272,6 +337,7 @@ public struct Recipe: Codable, Equatable, Hashable, Identifiable, Sendable {
         r.lastCookedAt = nil
         r.timesCooked = 0
         r.favorite = false
+        r.logs = []
         return r
     }
 
@@ -355,9 +421,13 @@ public struct RicettarioSettings: Codable, Equatable, Sendable {
     public var sort: RecipeSort
     /// Timer notifications (when the app is in background).
     public var timerNotifications: Bool
+    /// Items ticked in the shopping list go to the pantry.
+    public var pantryFromShopping: Bool
 
     public init(units: UnitPreferences = UnitPreferences(), appearance: Appearance = .system, seed: String = Palette.defaultAccent,
-                cloudBackup: Bool = true, sort: RecipeSort = .recent, timerNotifications: Bool = true) {
+                cloudBackup: Bool = true, sort: RecipeSort = .recent, timerNotifications: Bool = true,
+                pantryFromShopping: Bool = true) {
+        self.pantryFromShopping = pantryFromShopping
         self.units = units
         self.appearance = appearance
         self.seed = seed
@@ -374,6 +444,7 @@ public struct RicettarioSettings: Codable, Equatable, Sendable {
         cloudBackup = c.value(.cloudBackup, default: true)
         sort = c.value(.sort, default: .recent)
         timerNotifications = c.value(.timerNotifications, default: true)
+        pantryFromShopping = c.value(.pantryFromShopping, default: true)
     }
 }
 
@@ -390,6 +461,10 @@ public struct RicettarioData: Codable, Equatable, Sendable {
     public var hiddenSeeds: [String]
     public var shopping: [ShoppingItem]
     public var settings: RicettarioSettings
+    /// Weekly planner.
+    public var plan: [PlanEntry] = []
+    /// What is at home.
+    public var pantry: [PantryItem] = []
 
     public init(recipes: [Recipe] = [], customIngredients: [CatalogIngredient] = [], seedOverrides: [String: CatalogIngredient] = [:],
                 hiddenSeeds: [String] = [], shopping: [ShoppingItem] = [], settings: RicettarioSettings = RicettarioSettings()) {
@@ -413,6 +488,8 @@ public struct RicettarioData: Codable, Equatable, Sendable {
         hiddenSeeds = c.value(.hiddenSeeds, default: [])
         shopping = c.value(.shopping, default: [])
         settings = c.value(.settings, default: RicettarioSettings())
+        plan = c.value(.plan, default: [])
+        pantry = c.value(.pantry, default: [])
     }
 
     public var isEmpty: Bool { recipes.isEmpty && customIngredients.isEmpty }
@@ -431,6 +508,7 @@ public struct RicettarioData: Codable, Equatable, Sendable {
 
     public mutating func delete(recipe id: UUID) {
         recipes.removeAll { $0.id == id }
+        plan.removeAll { $0.recipeID == id }
     }
 
     /// Every tag used, sorted, case-insensitively unique.

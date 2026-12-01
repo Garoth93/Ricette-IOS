@@ -38,6 +38,8 @@ struct RecipeDetailView: View {
     @State private var confirmDelete = false
     @State private var shareURL: URL?
     @State private var photoFull: String?
+    @State private var planning = false
+    @State private var showLogs = false
 
     var body: some View {
         if let recipe = model.recipe(recipeID) {
@@ -52,6 +54,7 @@ struct RecipeDetailView: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 header(recipe)
+                if let note = recipe.lastNote { LastNoteCard(log: note) { showLogs = true } }
                 actions(recipe)
                 if !recipe.ingredients.isEmpty {
                     SectionTitle("Ingredienti", trailing: "per \(peopleText(Double(recipe.servings)))")
@@ -63,6 +66,9 @@ struct RecipeDetailView: View {
                             }
                         }
                     }
+                }
+                if !recipe.ingredients.isEmpty {
+                    NutritionCard(summary: model.nutrition(session))
                 }
                 if !recipe.steps.isEmpty {
                     SectionTitle("Procedimento", trailing: "\(recipe.steps.count) \(recipe.steps.count == 1 ? "pagina" : "pagine")")
@@ -105,6 +111,8 @@ struct RecipeDetailView: View {
             ToolbarItem(placement: .topBarTrailing) { menu(recipe, session: session) }
         }
         .sheet(item: $editing) { RecipeEditorView(draft: $0) }
+        .sheet(isPresented: $planning) { PlanEntryForm(recipeID: recipe.id, day: nil) }
+        .sheet(isPresented: $showLogs) { CookLogsView(recipeID: recipe.id) }
         .sheet(item: Binding(get: { photoFull.map { IdentifiedString(value: $0) } }, set: { photoFull = $0?.value })) { p in
             PhotoViewer(name: p.value)
         }
@@ -150,7 +158,9 @@ struct RecipeDetailView: View {
 
     private func actions(_ recipe: Recipe) -> some View {
         HStack(spacing: 10) {
-            PillButton(title: "Usa ricetta", icon: "frying.pan.fill", tones: m3.primaryTones) { model.useRecipe = recipe }
+            PillButton(title: "Usa ricetta", icon: "frying.pan.fill", tones: m3.primaryTones) { model.open(recipe) }
+            RoundIconButton(icon: "calendar.badge.plus", tones: m3.primaryTones, size: 54) { planning = true }
+                .accessibilityLabel("Aggiungi al piano della settimana")
             RoundIconButton(icon: "cart.badge.plus", tones: m3.primaryTones, size: 54) {
                 model.addToShopping(ScaleSession(recipe: recipe))
             }
@@ -162,6 +172,10 @@ struct RecipeDetailView: View {
     private func menu(_ recipe: Recipe, session: ScaleSession) -> some View {
         Menu {
             Button { editing = RecipeDraft(recipe: recipe) } label: { Label("Modifica", systemImage: "pencil") }
+            Button { planning = true } label: { Label("Aggiungi al piano", systemImage: "calendar.badge.plus") }
+            if !recipe.logs.isEmpty {
+                Button { showLogs = true } label: { Label("Note di cottura (\(recipe.logs.count))", systemImage: "note.text") }
+            }
             Button {
                 let copy = model.duplicate(recipe)
                 model.recipesPath.append(copy.id)

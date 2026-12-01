@@ -17,8 +17,14 @@ struct RootView: View {
                         .navigationDestination(for: UUID.self) { RecipeDetailView(recipeID: $0) }
                 }
             }
+            Tab("Settimana", systemImage: "calendar", value: AppTab.planner) {
+                NavigationStack { PlannerView() }
+            }
             Tab("Spesa", systemImage: "cart.fill", value: AppTab.shopping) {
-                NavigationStack { ShoppingView() }
+                NavigationStack {
+                    ShoppingHomeView()
+                        .navigationDestination(for: UUID.self) { RecipeDetailView(recipeID: $0) }
+                }
             }
             .badge(model.data.shopping.filter { !$0.checked }.count)
             Tab("Ingredienti", systemImage: "carrot.fill", value: AppTab.pantry) {
@@ -29,7 +35,7 @@ struct RootView: View {
             }
         }
         .fullScreenCover(item: $model.useRecipe) { recipe in
-            UseRecipeView(recipe: recipe)
+            UseRecipeView(recipe: recipe, servings: model.useServings)
                 .environment(\.m3, m3)
         }
         .sheet(item: $model.importRequest) { req in

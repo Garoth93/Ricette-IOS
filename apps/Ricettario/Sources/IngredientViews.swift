@@ -172,6 +172,17 @@ struct IngredientEditView: View {
                     Text(densityFooter)
                 }
             }
+            Section {
+                let pool = model.catalogEntry(for: ing)
+                NutritionFields(nutrition: $ing.nutrition, unitGrams: $ing.unitGrams,
+                                inherited: pool?.nutrition,
+                                inheritedUnitGrams: pool?.unit == ing.unit ? pool?.unitGrams : nil,
+                                counted: ing.kind == .count && ing.unit != .pinch, unitLabel: ing.unit.label(for: 1).isEmpty ? "pezzo" : ing.unit.label(for: 1))
+            } header: {
+                Text("Valori nutrizionali (per 100 g)")
+            } footer: {
+                Text(nutritionFooter)
+            }
         }
         .navigationTitle(isNew ? ing.name : "Modifica ingrediente")
         .navigationBarTitleDisplayMode(.inline)
@@ -207,6 +218,17 @@ struct IngredientEditView: View {
             parts.append("= " + Fmt.quantity(base, unit: ing.kind == .mass ? .g : .ml))
         }
         return parts.isEmpty ? nil : parts.joined(separator: "   ")
+    }
+
+    private var nutritionFooter: String {
+        let pool = model.catalogEntry(for: ing)
+        var s = pool?.nutrition != nil && ing.nutrition == nil
+            ? "Valori indicativi dal tuo elenco ingredienti («\(pool!.name)»)."
+            : "Se non personalizzi, l'app usa i valori dell'elenco ingredienti."
+        if ing.kind == .volume, ing.density == nil, pool?.density == nil, Fmt.parseAmount(densityText) == nil {
+            s += " Per contare un volume serve la densità."
+        }
+        return s
     }
 
     private var densityFooter: String {
@@ -273,6 +295,15 @@ struct CatalogIngredientForm: View {
                 }
             } footer: {
                 Text("Valori proposti quando aggiungi l'ingrediente a una ricetta; nella ricetta puoi cambiarli. La densità converte tazze e cucchiai in grammi.")
+            }
+            Section {
+                NutritionFields(nutrition: $item.nutrition, unitGrams: $item.unitGrams,
+                                counted: item.unit.kind == .count && item.unit != .pinch,
+                                unitLabel: item.unit.label(for: 1).isEmpty ? "pezzo" : item.unit.label(for: 1))
+            } header: {
+                Text("Valori nutrizionali (per 100 g)")
+            } footer: {
+                Text("Indicativi, per 100 g di parte edibile cruda. Per gli ingredienti a pezzi serve il peso di un pezzo.")
             }
         }
         .navigationTitle(item.isSeed ? "Ingrediente" : "Nuovo ingrediente")

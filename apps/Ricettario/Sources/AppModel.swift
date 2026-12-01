@@ -3,7 +3,9 @@ import UIKit
 import RicettarioCore
 
 enum AppTab: Hashable {
-    case recipes, shopping, pantry, settings
+    /// `pantry` is the ingredient pool tab ("Ingredienti"); what is at home
+    /// lives in the shopping tab ("Dispensa").
+    case recipes, planner, shopping, pantry, settings
 }
 
 /// Files of the app in Application Support.
@@ -83,6 +85,8 @@ final class AppModel {
     var importRequest: ImportRequest?
     /// "Usa ricetta" session shown full screen (temporary, never saved).
     var useRecipe: Recipe?
+    /// People to start the session with (from the planner), nil = recipe's.
+    var useServings: Double?
 
     private let writer = DataWriter()
     @ObservationIgnored private var saveTask: Task<Void, Never>?
@@ -116,6 +120,10 @@ final class AppModel {
                 : "Il file dei dati non era leggibile: è stata ripristinata la copia precedente."
         }
         refreshPool()
+        // Planner: keep the last 8 weeks and only existing recipes.
+        let keepFrom = PlanDay.key(Date().addingTimeInterval(-56 * 86_400))
+        let pruned = Planner.pruned(data.plan, recipeIDs: Set(data.recipes.map(\.id)), keepFrom: keepFrom)
+        if pruned.count != data.plan.count { data.plan = pruned }
         isLoaded = true
         cleanupOrphanPhotos()
         Task { await CloudBackupService.shared.offerRestoreIfNeeded() }
@@ -198,12 +206,104 @@ final class AppModel {
         }
     }
 
-    func markCooked(_ id: UUID) {
+    func open(_ recipe: Recipe, servings: Double? = nil) {
+        useServings = servings
+        useRecipe = recipe
+    }
+
+    /// "Fatto, l'ho cucinata" (with optional rating and note).
+    func logCooking(_ id: UUID, log: CookLog) {
         mutate { d in
-            if let i = d.recipes.firstIndex(where: { $0.id == id }) {
-                d.recipes[i].timesCooked += 1
-                d.recipes[i].lastCookedAt = Date()
-            }
+            if let i = d.recipes.firstIndex(where: { $0.id == id }) { d.recipes[i].logCooking(log) }
+        }
+        show(log.hasContent ? "Nota salvata per la prossima volta" : "Segnata come cucinata", icon: "checkmark.seal.fill")
+    }
+
+    func deleteLog(_ logID: UUID, recipe id: UUID) {
+        mutate { d in
+            if let i = d.recipes.firstIndex(where: { $0.id == id }) { d.recipes[i].logs.removeAll { $0.id == logID } }
+        }
+    }
+
+    // MARK: - Nutrition
+
+    func catalogEntry(for ing: RecipeIngredient) -> CatalogIngredient? {
+        Catalog.entry(for: ing, in: data, pool: pool)
+    }
+
+    func nutrition(_ session: ScaleSession) -> NutritionSummary {
+        NutritionCalculator.summary(session, catalog: { self.catalogEntry(for: $0) })
+    }
+
+    // MARK: - Planner
+
+    var recipesByID: [UUID: Recipe] { Dictionary(data.recipes.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a }) }
+
+    func addToPlan(recipeID: UUID, day: String, meal: Meal, servings: Double) {
+        mutate { $0.plan.append(PlanEntry(day: day, meal: meal, recipeID: recipeID, servings: servings)) }
+        show("Aggiunta al piano", icon: "calendar.badge.plus")
+    }
+
+    func updatePlan(_ id: UUID, _ change: (inout PlanEntry) -> Void) {
+        mutate { d in
+            if let i = d.plan.firstIndex(where: { $0.id == id }) { change(&d.plan[i]) }
+        }
+    }
+
+    func movePlan(_ id: UUID, to day: String, meal: Meal? = nil) {
+        let moved = Planner.move(id, to: day, meal: meal, in: data.plan)
+        mutate { $0.plan = moved }
+    }
+
+    func removePlan(_ id: UUID) {
+        mutate { $0.plan.removeAll { $0.id == id } }
+    }
+
+    /// Ingredients of the planned recipes of `days` → shopping list.
+    func planShopping(days: [String], again: Bool = false) {
+        let res = Planner.shopping(data.plan, days: Set(days), recipes: recipesByID, list: data.shopping, again: again,
+                                   categories: { self.category(for: $0) })
+        guard res.recipes > 0 else {
+            show("Niente di nuovo da aggiungere", icon: "cart", style: .info)
+            return
+        }
+        mutate { d in
+            d.shopping = res.list
+            d.plan = res.plan
+        }
+        show("Spesa aggiornata con \(res.recipes) \(res.recipes == 1 ? "ricetta" : "ricette")", icon: "cart.fill.badge.plus")
+    }
+
+    func dayNutrition(_ day: String) -> (perPerson: Nutrition, incomplete: Bool, counted: Int) {
+        Planner.dayNutrition(Planner.entries(data.plan, day: day), recipes: recipesByID, catalog: { self.catalogEntry(for: $0) })
+    }
+
+    // MARK: - Pantry
+
+    func addToPantry(name: String, catalogID: String?) {
+        let items = Pantry.adding(name: name, catalogID: catalogID, to: data.pantry)
+        guard items.count != data.pantry.count else { return }
+        mutate { $0.pantry = items }
+    }
+
+    func removeFromPantry(name: String, catalogID: String?) {
+        let items = Pantry.removing(name: name, catalogID: catalogID, from: data.pantry)
+        mutate { $0.pantry = items }
+    }
+
+    func inPantry(name: String, catalogID: String?) -> Bool {
+        Pantry.contains(data.pantry, name: name, catalogID: catalogID)
+    }
+
+    /// Ticking an item as bought also puts it in the pantry (setting).
+    func toggleShopping(_ id: UUID) {
+        guard let item = data.shopping.first(where: { $0.id == id }) else { return }
+        let bought = !item.checked
+        let pantry = bought && data.settings.pantryFromShopping
+            ? Pantry.adding(name: item.name, catalogID: item.catalogID, to: data.pantry) : data.pantry
+        mutate { d in
+            if let i = d.shopping.firstIndex(where: { $0.id == id }) { d.shopping[i].checked = bought }
+            d.pantry = pantry
         }
     }
 
