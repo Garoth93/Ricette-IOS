@@ -21,8 +21,11 @@ iCloud descritte nel suo CLAUDE.md), `Garoth93/montagna-360` (Cresta),
   file `.ricetta`, foto). I test usano solo dati sintetici
   (`Synthetic.swift`, nomi `... TEST`). Nell'app non c'è nessun "genera dati
   di prova".
-- Tutto locale, nessun server e nessuna chiamata di rete. iCloud solo come
-  **backup in iCloud Drive** (niente CloudKit).
+- Tutto locale, nessun server. Unica rete: le **mappe Apple** (MapKit, gratis,
+  nessuna chiave) nel globo delle ricette. iCloud solo come **backup in iCloud
+  Drive** (niente CloudKit).
+- La funzione principale è la **ricetta**: globo, statistiche, piano, dispensa
+  sono secondari e non devono complicare creare/usare/cucinare una ricetta.
 - Firma solo in `testflight.yml`. Non modificare impostazioni della repo o
   secrets: spiegare all'utente cosa configurare.
 
@@ -101,6 +104,12 @@ scripts/                    asc_bundle_ids.py, asc_revoke_certs.py (TestFlight)
 - `Pantry.swift`: `PantryItem`, `Pantry.rank` ("cosa cucino": meno mancanti
   prima; acqua/sale/pepe sempre presenti, q.b. non obbligatori),
   `ReminderExport` (titoli per Promemoria senza doppioni).
+- `Geo.swift`: ~200 paesi (ISO, nome italiano, punto centrale, continente,
+  bandiera), 20 regioni italiane, `country(matching:)` (nomi, codici,
+  inglese, aggettivi "giapponese"), `WorldStats` (per paese/regione: ricette,
+  volte cucinate, voto medio, prima volta; continenti). `Recipe.country` (ISO,
+  facoltativo), `Recipe.region` (solo IT), `firstCookedAt`; import IA con
+  `stato`/`regione`.
 - Note di cottura: `CookLog` (voto 1-5, nota, persone) in `Recipe.logs`,
   `logCooking`, `lastNote`, `averageRating`; tolte da duplicati e condivisioni.
 - `Backup.swift`: `JSONFileStore`, `BackupFile` (versione, foto base64 solo
@@ -134,6 +143,12 @@ scripts/                    asc_bundle_ids.py, asc_revoke_certs.py (TestFlight)
   EventKit, lista "Spesa" condivisibile), Ingredienti, Impostazioni.
   `NutritionCard` nella scheda e in Usa ricetta (scalata); fine cottura con
   voto e nota (`LastNoteCard` in cima alla ricetta la volta dopo).
+- Globo (`GlobeView`, da Ricette › 🌍, rotte `RecipesRoute`): `Map` MapKit
+  satellite con rilievi, rotazione automatica a segmenti (ferma al tocco,
+  rispetta Riduci movimento), bolle in vetro (`glassEffect`) con bandiera e
+  numero, regioni quando lo zoom è sull'Italia, tocco = volo + foglio con le
+  ricette. `WorldStatsView`: giro del mondo, continenti, classifica, regioni,
+  passaporto, da provare. Origine nell'editor (`CountryPickerView`).
 - `TimerCenter`: più timer insieme, pausa/+1 min, notifica locale alla fine.
 - `CloudBackupService`: come Cresta (vedi tessere-IOS), cartella
   `Ricettario`, foto in `photos/`, BGAppRefresh `com.garoth93.ricettario.backup`.

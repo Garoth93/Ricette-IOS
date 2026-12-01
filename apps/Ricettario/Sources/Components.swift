@@ -322,3 +322,23 @@ func peopleText(_ n: Double) -> String {
     let s = rounded ? "\(Int(n.rounded()))" : Fmt.number(n, digits: 1)
     return "\(s) \(s == "1" ? "persona" : "persone")"
 }
+
+/// Linear progress in M3 style (thick, rounded, with a gap).
+struct M3Progress: View {
+    @Environment(\.m3) private var m3
+    let value: Double
+    var tones: Tones?
+    var height: CGFloat = 10
+
+    var body: some View {
+        GeometryReader { g in
+            let w = max(0, min(1, value)) * g.size.width
+            HStack(spacing: 4) {
+                Capsule().fill(tones?.accent ?? m3.primary).frame(width: max(height, w))
+                Capsule().fill(tones?.container ?? m3.secondaryContainer)
+            }
+            .animation(.m3Spatial, value: value)
+        }
+        .frame(height: height)
+    }
+}

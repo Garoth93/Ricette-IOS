@@ -15,6 +15,13 @@ struct RootView: View {
                 NavigationStack(path: $model.recipesPath) {
                     RecipesView()
                         .navigationDestination(for: UUID.self) { RecipeDetailView(recipeID: $0) }
+                        .navigationDestination(for: RecipesRoute.self) { route in
+                            switch route {
+                            case .globe: GlobeView()
+                            case .worldStats: WorldStatsView()
+                            case .place(let id): PlaceRecipesView(placeID: id)
+                            }
+                        }
                 }
             }
             Tab("Settimana", systemImage: "calendar", value: AppTab.planner) {

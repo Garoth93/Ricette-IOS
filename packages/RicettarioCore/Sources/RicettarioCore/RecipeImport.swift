@@ -102,6 +102,17 @@ public enum RecipeImport {
         r.tags = Tags.clean(stringArray(d["tag"] ?? d["tags"]))
         r.notes = string(d, "note", "notes") ?? ""
         r.source = string(d, "fonte", "source", "link", "url") ?? ""
+        if let s = string(d, "stato", "paese", "nazione", "country", "origine"), !s.isEmpty {
+            if let c = Geo.country(matching: s) { r.country = c.code } else { warnings.append("Stato «\(s)» non riconosciuto.") }
+        }
+        if let s = string(d, "regione", "region"), !s.isEmpty {
+            if let reg = Geo.region(matching: s) {
+                r.region = reg.id
+                if r.country == nil { r.country = "IT" }
+            } else if r.country == "IT" {
+                warnings.append("Regione «\(s)» non riconosciuta.")
+            }
+        }
 
         // Ingredients.
         for (i, raw) in rawIngredients.enumerated() {
@@ -336,6 +347,8 @@ public enum RecipeImport {
       "cottura_minuti": 30,
       "tag": ["primi", "veloce"],
       "fonte": "link o libro da cui viene la ricetta",
+      "stato": "Italia",
+      "regione": "Emilia-Romagna",
       "note": "consigli, varianti, conservazione",
       "ingredienti": [
         { "nome": "Farina 00", "quantita": 250, "unita": "g" },
@@ -361,8 +374,9 @@ public enum RecipeImport {
     6. Un passaggio per fase, in italiano, alla seconda persona («mescola», «aggiungi»). Quando un passaggio usa un ingrediente scrivi il suo nome ESATTO tra parentesi graffe, es. {Farina 00}; se usa solo una parte scrivi prima la frazione: {1/2 Farina 00}, {1/3 Zucchero}, {3/4 Latte intero} oppure una percentuale {30% Burro}. Ogni ingrediente usato a pezzi deve sommare il totale.
     7. "timer_minuti" solo se il passaggio ha un tempo preciso di cottura, riposo o lievitazione.
     8. "persone" è il numero di porzioni indicato dalla ricetta; se non c'è, stimalo.
-    9. Non inventare nulla: se non riesci ad aprire il link o a leggere l'immagine dillo, invece di creare una ricetta. Lascia fuori i campi che non conosci.
-    10. Se puoi creare file, allega anche lo stesso JSON come file «ricetta.json».
+    9. "stato" è il paese di origine della ricetta, in italiano (Italia, Giappone, Messico…); per le ricette italiane aggiungi "regione" (es. Sicilia) se è una ricetta regionale. Se l'origine non è chiara, ometti i due campi.
+    10. Non inventare nulla: se non riesci ad aprire il link o a leggere l'immagine dillo, invece di creare una ricetta. Lascia fuori i campi che non conosci.
+    11. Se puoi creare file, allega anche lo stesso JSON come file «ricetta.json».
 
     Ricetta:
     [incolla qui il link o il testo, oppure allega lo screenshot]

@@ -47,6 +47,10 @@ struct RecipesView: View {
         .searchable(text: $search, prompt: "Titolo, ingrediente, tag…")
         .toolbar {
             ToolbarItem(placement: .topBarLeading) { sortMenu }
+            ToolbarItem(placement: .topBarLeading) {
+                NavigationLink(value: RecipesRoute.globe) { Image(systemName: "globe.europe.africa.fill") }
+                    .accessibilityLabel("Il mondo delle tue ricette")
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     Button { editing = RecipeDraft(recipe: Recipe()) } label: { Label("Nuova ricetta", systemImage: "square.and.pencil") }
@@ -138,6 +142,7 @@ struct RecipeRow: View {
 
     private var detail: String {
         var parts = [peopleText(Double(recipe.servings))]
+        if let c = Geo.country(recipe.country) { parts.insert(c.flag, at: 0) }
         if !recipe.ingredients.isEmpty { parts.append("\(recipe.ingredients.count) ingr.") }
         if !recipe.steps.isEmpty { parts.append("\(recipe.steps.count) \(recipe.steps.count == 1 ? "passaggio" : "passaggi")") }
         if let t = recipe.totalMinutes { parts.append(Fmt.duration(t * 60)) }

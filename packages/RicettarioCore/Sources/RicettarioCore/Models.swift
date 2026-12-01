@@ -252,6 +252,12 @@ public struct Recipe: Codable, Equatable, Hashable, Identifiable, Sendable {
     public var timesCooked: Int
     /// Cooking notes, oldest first.
     public var logs: [CookLog] = []
+    /// Origin (optional): ISO country code ("IT", "JP").
+    public var country: String?
+    /// Italian region id ("sicilia"), only when `country` is "IT".
+    public var region: String?
+    /// First time it was cooked (for the "passport").
+    public var firstCookedAt: Date?
 
     public init(id: UUID = UUID(), title: String = "", emoji: String = "🍽️", photo: String? = nil, servings: Int = 4,
                 ingredients: [RecipeIngredient] = [], steps: [RecipeStep] = [], tags: [String] = [], notes: String = "",
@@ -298,7 +304,13 @@ public struct Recipe: Codable, Equatable, Hashable, Identifiable, Sendable {
         lastCookedAt = c.value(.lastCookedAt, default: nil)
         timesCooked = c.value(.timesCooked, default: 0)
         logs = c.value(.logs, default: [])
+        country = c.value(.country, default: nil)
+        region = c.value(.region, default: nil)
+        firstCookedAt = c.value(.firstCookedAt, default: nil)
     }
+
+    /// "🇮🇹 Italia · Sicilia", nil without origin.
+    public var originLabel: String? { Geo.label(country: country, region: region) }
 
     /// Last log with a rating or a note (shown on top of the recipe).
     public var lastNote: CookLog? { logs.last(where: \.hasContent) }
@@ -312,6 +324,7 @@ public struct Recipe: Codable, Equatable, Hashable, Identifiable, Sendable {
     public mutating func logCooking(_ log: CookLog) {
         timesCooked += 1
         lastCookedAt = log.date
+        if firstCookedAt == nil { firstCookedAt = log.date }
         if log.hasContent { logs.append(log) }
     }
 
@@ -338,6 +351,7 @@ public struct Recipe: Codable, Equatable, Hashable, Identifiable, Sendable {
         r.timesCooked = 0
         r.favorite = false
         r.logs = []
+        r.firstCookedAt = nil
         return r
     }
 
@@ -541,6 +555,9 @@ public enum RecipeOps {
             return i
         }
         r.tags = Tags.clean(r.tags)
+        if Geo.country(r.country) == nil { r.country = nil }
+        if r.country?.uppercased() != "IT" || Geo.region(r.region) == nil { r.region = nil }
+        r.country = r.country?.uppercased()
         var names: [UUID: String] = [:]
         for i in (previous?.ingredients ?? []) + recipe.ingredients { names[i.id] = StepRenderer.lowerFirst(i.name) }
         let keep = Set(r.ingredients.map(\.id))

@@ -34,6 +34,11 @@ Compilata da GitHub Actions (niente Mac) e installata con TestFlight.
   della settimana con un tocco e vedi le kcal del giorno a persona.
 - **Dispensa**: spunti quello che hai in casa (o lo compri dalla lista) e
   «Cosa cucino» ordina le ricette per quanto ti manca («Manca solo latte»).
+- **Il mondo in cucina** (Ricette › 🌍): ogni ricetta può avere lo stato
+  d'origine (e la regione per l'Italia). Un globo satellitare che ruota da
+  solo mostra quante ricette hai per paese; zoomando sull'Italia compaiono le
+  regioni; tocchi e vedi le ricette. Statistiche: paesi cucinati su 195,
+  continenti, classifica, regioni, passaporto con le date della prima volta.
 - **Note di cottura**: a fine cottura voto e nota («meno sale»), mostrati in
   cima alla ricetta la volta dopo.
 - **Lista della spesa** dalle ricette (anche con le quantità ricalcolate),

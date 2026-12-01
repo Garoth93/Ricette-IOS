@@ -145,6 +145,7 @@ struct RecipeDetailView: View {
                     Text(recipe.displayTitle).font(.m3HeadlineMedium).foregroundStyle(m3.onSurface)
                     FlowLayout(spacing: 6) {
                         TagLabel(text: peopleText(Double(recipe.servings)), icon: "person.2.fill", tones: m3.primaryTones)
+                        if let origin = recipe.originLabel { TagLabel(text: origin, tones: m3.tertiaryTones) }
                         if let p = recipe.prepMinutes { TagLabel(text: "Prep. \(Fmt.duration(p * 60))", icon: "hands.and.sparkles.fill", tones: m3.tertiaryTones) }
                         if let c = recipe.cookMinutes { TagLabel(text: "Cottura \(Fmt.duration(c * 60))", icon: "flame.fill", tones: m3.warningTones) }
                         if recipe.timesCooked > 0 { TagLabel(text: "Cucinata \(recipe.timesCooked)×", icon: "checkmark", tones: m3.successTones) }

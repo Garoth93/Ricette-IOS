@@ -41,6 +41,7 @@ struct RecipeEditorView: View {
                 mainSection
                 Section("Foto") { PhotoField(name: $recipe.photo, height: 180) }
                 timesSection
+                originSection
                 tagsSection
                 ingredientsSection
                 stepsSection
@@ -98,6 +99,26 @@ struct RecipeEditorView: View {
         Section("Tempi") {
             MinutesField(title: "Preparazione", icon: "hands.and.sparkles.fill", minutes: $recipe.prepMinutes)
             MinutesField(title: "Cottura", icon: "flame.fill", minutes: $recipe.cookMinutes)
+        }
+    }
+
+    private var originSection: some View {
+        Section {
+            NavigationLink {
+                CountryPickerView(country: $recipe.country)
+            } label: {
+                LabeledContent("Stato", value: Geo.country(recipe.country).map { "\($0.flag) \($0.name)" } ?? "Nessuno")
+            }
+            if recipe.country == "IT" {
+                Picker("Regione", selection: $recipe.region) {
+                    Text("Nessuna").tag(String?.none)
+                    ForEach(Geo.regions) { Text($0.name).tag(String?.some($0.id)) }
+                }
+            }
+        } header: {
+            Text("Origine")
+        } footer: {
+            Text("Facoltativo: la ricetta compare sul globo delle tue ricette (Ricette › 🌍).")
         }
     }
 
