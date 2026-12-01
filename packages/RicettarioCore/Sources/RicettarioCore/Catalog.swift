@@ -4,7 +4,14 @@ import Foundation
 /// entries) plus the ingredients added by the user.
 public enum Catalog {
     /// Parsed once.
-    public static let seed: [CatalogIngredient] = parse(SeedTable.lines)
+    public static let seed: [CatalogIngredient] = parse(SeedTable.lines).map { item in
+        var i = item
+        if let (n, g) = seedNutrition[i.id] {
+            i.nutrition = n
+            i.unitGrams = g
+        }
+        return i
+    }
 
     static func parse(_ table: String) -> [CatalogIngredient] {
         var seen = Set<String>()
@@ -22,6 +29,15 @@ public enum Catalog {
                                          wholeOnly: flags.contains("w"), scales: !flags.contains("n")))
         }
         return out
+    }
+
+    /// An edited seed keeps the built-in values it does not set (overrides
+    /// saved before nutrition existed have none).
+    static func withSeedDefaults(_ override: CatalogIngredient?, seed: CatalogIngredient) -> CatalogIngredient {
+        guard var o = override else { return seed }
+        if o.nutrition == nil { o.nutrition = seed.nutrition }
+        if o.unitGrams == nil { o.unitGrams = seed.unitGrams }
+        return o
     }
 
     static let categoryCode: [String: IngredientCategory] = [
@@ -51,14 +67,15 @@ public enum Catalog {
     /// The pool as the user sees it.
     public static func pool(_ data: RicettarioData) -> [CatalogIngredient] {
         let hidden = Set(data.hiddenSeeds)
-        let seeds = seed.filter { !hidden.contains($0.id) }.map { data.seedOverrides[$0.id] ?? $0 }
+        let seeds = seed.filter { !hidden.contains($0.id) }.map { s in withSeedDefaults(data.seedOverrides[s.id], seed: s) }
         return (seeds + data.customIngredients).sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
     public static func item(_ id: String, in data: RicettarioData) -> CatalogIngredient? {
         if let c = data.customIngredients.first(where: { $0.id == id }) { return c }
-        if let o = data.seedOverrides[id] { return o }
-        return seed.first { $0.id == id }
+        let s = seed.first { $0.id == id }
+        if let o = data.seedOverrides[id] { return s.map { withSeedDefaults(o, seed: $0) } ?? o }
+        return s
     }
 
     /// Pool search: prefix matches first, then word prefix, then contains.

@@ -105,7 +105,9 @@ public struct RecipeShareFile: Codable, Equatable, Sendable {
         app = BackupFile.appName
         kind = "recipe"
         version = 1
-        self.recipe = recipe
+        var shared = recipe
+        shared.logs = [] // cooking notes are personal
+        self.recipe = shared
         let ids = Set(recipe.ingredients.compactMap(\.catalogID))
         ingredients = data.customIngredients.filter { ids.contains($0.id) }
         self.photos = photos.mapValues { $0.base64EncodedString() }
@@ -173,6 +175,7 @@ public enum DataMerge {
         r.favorite = false
         r.timesCooked = 0
         r.lastCookedAt = nil
+        r.logs = []
         if let p = r.photo { r.photo = photoNames[p] ?? p }
         r.steps = r.steps.map { s in
             var s = s
