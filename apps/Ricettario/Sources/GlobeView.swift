@@ -47,6 +47,8 @@ struct GlobeView: View {
         }
         .mapStyle(.imagery(elevation: .realistic))
         .mapControls { MapCompass() }
+        // Only the map goes under the tab bar: the overlays stay in the safe area.
+        .ignoresSafeArea(edges: .bottom)
         .onMapCameraChange(frequency: .onEnd) { ctx in
             distance = ctx.camera.distance
             center = ctx.camera.centerCoordinate
@@ -56,7 +58,6 @@ struct GlobeView: View {
         .animation(.m3Spatial, value: showRegions)
         .overlay(alignment: .top) { header(countries) }
         .overlay(alignment: .bottom) { if selected == nil { chips(countries) } }
-        .ignoresSafeArea(edges: .bottom)
         .navigationTitle("Il mondo in cucina")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
@@ -139,7 +140,7 @@ struct GlobeView: View {
             }
             .padding(.horizontal, 16)
         }
-        .padding(.bottom, 40)
+        .padding(.bottom, 12)
     }
 
     // MARK: Camera
