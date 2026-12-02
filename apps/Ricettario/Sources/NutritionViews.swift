@@ -3,6 +3,7 @@ import RicettarioCore
 
 /// Per-person energy and macros of a (scaled) recipe.
 struct NutritionCard: View {
+    @Environment(AppModel.self) private var model
     @Environment(\.m3) private var m3
     let summary: NutritionSummary
     var scaled = false
@@ -19,7 +20,7 @@ struct NutritionCard: View {
     }
 
     var body: some View {
-        if summary.hasData {
+        if summary.hasData, model.data.settings.showNutrition {
             let n = shown
             M3Card {
                 VStack(alignment: .leading, spacing: 12) {

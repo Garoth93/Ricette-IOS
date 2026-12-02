@@ -138,7 +138,8 @@ public struct RecipeQuery: Equatable, Sendable {
         for t in tags where !recipeTags.contains(Search.normalize(t)) { return false }
         let words = Search.normalize(text).split(separator: " ").map(String.init)
         guard !words.isEmpty else { return true }
-        let haystack = Search.normalize(([r.title, r.notes, r.source] + r.tags + r.ingredients.map(\.name)).joined(separator: " "))
+        let origin = [Geo.country(r.country)?.name, Geo.region(r.region)?.name].compactMap { $0 }
+        let haystack = Search.normalize(([r.title, r.notes, r.source] + r.tags + r.ingredients.map(\.name) + origin).joined(separator: " "))
         return words.allSatisfy { haystack.contains($0) }
     }
 

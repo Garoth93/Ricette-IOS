@@ -124,7 +124,7 @@ struct PlannerView: View {
                 Text("Niente in programma").font(.m3BodySmall).foregroundStyle(m3.onSurfaceVariant)
             }
             ForEach(entries) { e in entryRow(e) }
-            if !entries.isEmpty { dayNutrition(day) }
+            if !entries.isEmpty, model.data.settings.showNutrition { dayNutrition(day) }
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)

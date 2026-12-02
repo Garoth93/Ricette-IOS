@@ -172,16 +172,18 @@ struct IngredientEditView: View {
                     Text(densityFooter)
                 }
             }
-            Section {
-                let pool = model.catalogEntry(for: ing)
-                NutritionFields(nutrition: $ing.nutrition, unitGrams: $ing.unitGrams,
-                                inherited: pool?.nutrition,
-                                inheritedUnitGrams: pool?.unit == ing.unit ? pool?.unitGrams : nil,
-                                counted: ing.kind == .count && ing.unit != .pinch, unitLabel: ing.unit.label(for: 1).isEmpty ? "pezzo" : ing.unit.label(for: 1))
-            } header: {
-                Text("Valori nutrizionali (per 100 g)")
-            } footer: {
-                Text(nutritionFooter)
+            if model.data.settings.showNutrition {
+                Section {
+                    let pool = model.catalogEntry(for: ing)
+                    NutritionFields(nutrition: $ing.nutrition, unitGrams: $ing.unitGrams,
+                                    inherited: pool?.nutrition,
+                                    inheritedUnitGrams: pool?.unit == ing.unit ? pool?.unitGrams : nil,
+                                    counted: ing.kind == .count && ing.unit != .pinch, unitLabel: ing.unit.label(for: 1).isEmpty ? "pezzo" : ing.unit.label(for: 1))
+                } header: {
+                    Text("Valori nutrizionali (per 100 g)")
+                } footer: {
+                    Text(nutritionFooter)
+                }
             }
         }
         .navigationTitle(isNew ? ing.name : "Modifica ingrediente")
@@ -296,14 +298,16 @@ struct CatalogIngredientForm: View {
             } footer: {
                 Text("Valori proposti quando aggiungi l'ingrediente a una ricetta; nella ricetta puoi cambiarli. La densità converte tazze e cucchiai in grammi.")
             }
-            Section {
-                NutritionFields(nutrition: $item.nutrition, unitGrams: $item.unitGrams,
-                                counted: item.unit.kind == .count && item.unit != .pinch,
-                                unitLabel: item.unit.label(for: 1).isEmpty ? "pezzo" : item.unit.label(for: 1))
-            } header: {
-                Text("Valori nutrizionali (per 100 g)")
-            } footer: {
-                Text("Indicativi, per 100 g di parte edibile cruda. Per gli ingredienti a pezzi serve il peso di un pezzo.")
+            if model.data.settings.showNutrition {
+                Section {
+                    NutritionFields(nutrition: $item.nutrition, unitGrams: $item.unitGrams,
+                                    counted: item.unit.kind == .count && item.unit != .pinch,
+                                    unitLabel: item.unit.label(for: 1).isEmpty ? "pezzo" : item.unit.label(for: 1))
+                } header: {
+                    Text("Valori nutrizionali (per 100 g)")
+                } footer: {
+                    Text("Indicativi, per 100 g di parte edibile cruda. Per gli ingredienti a pezzi serve il peso di un pezzo.")
+                }
             }
         }
         .navigationTitle(item.isSeed ? "Ingrediente" : "Nuovo ingrediente")

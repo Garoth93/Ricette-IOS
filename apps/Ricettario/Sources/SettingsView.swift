@@ -32,6 +32,13 @@ struct SettingsView: View {
                 Text("Notifica con suono anche con l'app chiusa o il telefono bloccato.")
             }
             Section {
+                Toggle("Mostra valori nutrizionali", isOn: bind(\.showNutrition))
+            } header: {
+                Text("Valori nutrizionali")
+            } footer: {
+                Text("Kcal, proteine, carboidrati e grassi nella ricetta, in «Usa ricetta» e nella settimana. Spento, l'app non mostra più nessun valore (quelli che hai personalizzato restano salvati).")
+            }
+            Section {
                 Toggle("Quello che compri va in dispensa", isOn: bind(\.pantryFromShopping))
                 HStack {
                     Text("Lista in Promemoria")
